@@ -3090,16 +3090,16 @@ class _CommentEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 音质小标签在行左侧；评论/游戏按钮组靠右对齐（用户要求放最右边），
-    // 右缘无手势条，不会被遮挡，也自然避开了左缘 60px opaque 手势条。
+    // 音质小标签与评论入口并排相邻布置（标签在评论按钮左侧紧贴），
+    // 游戏按钮跟在评论按钮右侧；整组紧凑排列靠左。
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
-        mainAxisSize: MainAxisSize.max,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // 音质小标签（行左侧）
+          // 音质小标签（评论按钮左侧，紧邻）
           _QualityChip(player: player),
-          const Spacer(),
+          const SizedBox(width: 8),
           // 评论按钮
             if (supportsComments(song))
             Tooltip(
