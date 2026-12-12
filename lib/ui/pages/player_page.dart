@@ -203,9 +203,8 @@ String _actualQualitySubtitle(PlayerController player) {
 /// 「请求 X → 实际 Y」并弱化颜色，让用户一眼看到「假无损」。
 /// 接口未回传码率时退化为设置档位，不显示无信息量的空标签。
 class _QualityChip extends StatelessWidget {
-  const _QualityChip({required this.player, this.compact = false});
+  const _QualityChip({required this.player});
   final PlayerController player;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -217,11 +216,7 @@ class _QualityChip extends StatelessWidget {
         ? Colors.white.withValues(alpha: .55)
         : Colors.white.withValues(alpha: .85);
     return Container(
-      margin: const EdgeInsets.only(top: 2),
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 6 : 8,
-        vertical: compact ? 1 : 2,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: .12),
         borderRadius: BorderRadius.circular(6),
@@ -231,7 +226,7 @@ class _QualityChip extends StatelessWidget {
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: color,
           fontWeight: FontWeight.w800,
-          fontSize: compact ? 10 : 12,
+          fontSize: 12,
         ),
       ),
     );
@@ -715,8 +710,6 @@ class _LandscapeHeader extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                             ),
                       ),
-                    if (!compact)
-                      _QualityChip(player: player, compact: compact),
                   ],
                 ),
               ),
@@ -1431,7 +1424,6 @@ class _TopBar extends StatelessWidget {
                         fontSize: compact ? 11 : null,
                       ),
                     ),
-                    _QualityChip(player: player, compact: compact),
                   ],
                 ),
               ),
@@ -3098,16 +3090,17 @@ class _CommentEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 按钮组靠右对齐（用户要求放最右边）；右缘无手势条，不会被遮挡，
-    // 也自然避开了左缘 60px opaque 手势条。
+    // 音质小标签在行左侧；评论/游戏按钮组靠右对齐（用户要求放最右边），
+    // 右缘无手势条，不会被遮挡，也自然避开了左缘 60px opaque 手势条。
     return Padding(
-      padding: const EdgeInsets.only(right: 16),
-      child: Align(
-        alignment: Alignment.centerRight,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // 评论按钮（在左侧）
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        mainAxisSize: MainAxisSize.max,
+        children: [
+          // 音质小标签（行左侧）
+          _QualityChip(player: player),
+          const Spacer(),
+          // 评论按钮
             if (supportsComments(song))
             Tooltip(
               message: '查看评论',
@@ -3155,7 +3148,6 @@ class _CommentEntry extends StatelessWidget {
             ),
           ],
         ],
-      ),
       ),
     );
   }
