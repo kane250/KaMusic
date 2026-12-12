@@ -197,6 +197,47 @@ String _actualQualitySubtitle(PlayerController player) {
   return '请求 ${player.audioQuality.badge}，实际 $actual';
 }
 
+/// 播放页顶部的实际音质小标签：醒目标出服务端真实回传的音质档位。
+///
+/// 与设置档位一致时显示实际档（如「320K」）；服务端降级时显示
+/// 「请求 X → 实际 Y」并弱化颜色，让用户一眼看到「假无损」。
+/// 接口未回传码率时退化为设置档位，不显示无信息量的空标签。
+class _QualityChip extends StatelessWidget {
+  const _QualityChip({required this.player, this.compact = false});
+  final PlayerController player;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final badge = player.audioQuality.badge;
+    final actual = player.currentActualQualityLabel;
+    final downgraded = actual.isNotEmpty && actual != badge;
+    final label = actual.isEmpty ? badge : actual;
+    final color = downgraded
+        ? Colors.white.withValues(alpha: .55)
+        : Colors.white.withValues(alpha: .85);
+    return Container(
+      margin: const EdgeInsets.only(top: 2),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 6 : 8,
+        vertical: compact ? 1 : 2,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .12),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        downgraded ? '请求 $badge → 实际 $label' : label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: color,
+          fontWeight: FontWeight.w800,
+          fontSize: compact ? 10 : 12,
+        ),
+      ),
+    );
+  }
+}
+
 class _PlayerBodyState extends State<_PlayerBody> {
   static const _posterPage = 0;
   static const _queuePage = 1;
@@ -674,6 +715,8 @@ class _LandscapeHeader extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                             ),
                       ),
+                    if (!compact)
+                      _QualityChip(player: player, compact: compact),
                   ],
                 ),
               ),
@@ -1388,6 +1431,7 @@ class _TopBar extends StatelessWidget {
                         fontSize: compact ? 11 : null,
                       ),
                     ),
+                    _QualityChip(player: player, compact: compact),
                   ],
                 ),
               ),
